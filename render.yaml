@@ -1,0 +1,31 @@
+services:
+  # 1. Frontend Web Service (Static Site)
+  - type: web
+    name: dating-app-client
+    env: static
+    buildCommand: npm run build
+    publishPath: client/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://dating-app-api.onrender.com # Update with actual backend URL after deployment
+
+  # 2. Backend Web Service (NodeJS Web Service)
+  - type: web
+    name: dating-app-api
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGODB_URI
+        generateValue: false # Set manually in Render dashboard
+      - key: CORS_ORIGIN
+        value: https://dating-app-client.onrender.com # Update with actual frontend URL after deployment
+    disk:
+      name: tmp-uploads
+      mountPath: /tmp/uploads
+      sizeGB: 1
