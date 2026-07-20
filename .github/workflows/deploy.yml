@@ -1,0 +1,42 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-node-version: '20'
+          cache: 'npm'
+
+      - name: Install Root Dependencies
+        run: npm ci
+
+      - name: Install Client Dependencies
+        run: npm --prefix client ci
+
+      - name: Build Code Verification
+        run: npm run build
+
+  trigger-render-deploy:
+    needs: test-and-lint
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    steps:
+      - name: Trigger Render Deploy (Backend)
+        run: |
+          curl -fX POST "${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}"
+          
+      - name: Trigger Render Deploy (Frontend Static Site)
+        run: |
+          curl -fX POST "${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}"
