@@ -1,26 +1,36 @@
 services:
-  # Web Service for Dating App (Builds Dockerfile)
+  # Web Service running our Dockerized Node.js app
   - type: web
     name: dating-app-web
-    runtime: docker
-    repo: https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME # Update to your repository URL
-    plan: free
+    env: docker
+    region: oregon # Fast, stable default region
+    plan: starter  # Paid or free instance (docker requires starter or above for persistent disk if needed, but standard web service is fine)
     envVars:
-      - key: PORT
-        value: 10000
       - key: NODE_ENV
         value: production
+      - key: PORT
+        value: 10000
+      - key: CORS_ORIGIN
+        value: https://dating-app-web.onrender.com # Update with your custom domain or Render URL
       - key: MONGO_URI
         fromDatabase:
           name: dating-app-db
           property: connectionString
-      - key: JWT_SECRET
-        generateValue: true # Generates a secure random 256-bit password
-      - key: CORS_ORIGIN
-        value: https://dating-app-web.onrender.com # Replace with your dynamic Render URL once allocated
 
-databases:
-  # Fully-managed MongoDB/PostgreSQL depending on stack (Configuring MongoDB Atlas link or managed DB)
-  - name: dating-app-db
-    plan: free
-    databaseName: dating_app
+# Fully-managed MongoDB Service hosted via Render's integration ecosystem 
+# OR spinning up an internal replica (Using Render managed PostgreSQL is highly recommended, 
+# but for MongoDB, we link to an external cluster or deploy a standard persistent disk instance).
+# Since Native Render databases do not support MongoDB directly out-of-the-box, 
+# we deploy it as an internal private service with persistent storage.
+  - type: pservice
+    name: dating-app-db
+    env: docker
+    dockerFilePath: ./Dockerfile.mongo # We declare inline or use standard mongo image
+    repo: https://github.com/docker-library/mongo # Fallback to DockerHub source
+    disk:
+      name: mongo-db-data
+      mountPath: /data/db
+      sizeGB: 10
+    envVars:
+      - key: MONGO_INITDB_DATABASE
+        value: dating-app

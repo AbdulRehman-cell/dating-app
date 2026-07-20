@@ -10,31 +10,31 @@ jobs:
   audit-and-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/with-node-env@v4
         with:
           node-version: 18
-          cache: 'npm'
 
-      - name: Install Root & Backend Dependencies
+      - name: Install Root & Server Dependencies
         run: npm ci
 
-      - name: Install Frontend Dependencies
+      - name: Install Client Dependencies
         run: npm --prefix client ci
 
-      - name: Security Vulnerability Scan (Audit)
-        run: npm audit --audit-level=high || true
+      - name: Validate Production Build
+        run: npm run build
 
-  deploy:
+  deploy-to-render:
     needs: audit-and-test
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy to Render
-        uses: johnbeynon/render-deploy-action@v0.0.8
-        with:
-          service-id: ${{ secrets.RENDER_SERVICE_ID }}
-          api-key: ${{ secrets.RENDER_API_KEY }}
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Trigger Render Deploy Hook
+        run: |
+          curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"

@@ -1,37 +1,40 @@
-version: '3.8'
+version: "3.8"
 
 services:
-  web:
+  app:
     build:
       context: .
       dockerfile: Dockerfile
+    image: dating-app:production
+    container_name: dating-app-service
+    restart: always
     ports:
       - "10000:10000"
     environment:
+      - NODE_ENV=production
       - PORT=10000
-      - MONGO_URI=mongodb://mongodb:27107/dating-app?authSource=admin
-      - NODE_ENV=development
-      - JWT_SECRET=localdevsecretchangeinproduction123
-      - CORS_ORIGIN=http://localhost:5173
+      - MONGO_URI=mongodb://mongodb:27017/dating-app?authSource=admin
+      - CORS_ORIGIN=http://localhost:3000
     depends_on:
       mongodb:
         condition: service_healthy
 
   mongodb:
-    image: mongo:6.0.14
-    container_name: dating_app_db
+    image: mongo:6.0.14-jammy
+    container_name: dating-app-db
+    restart: always
     ports:
       - "27017:27017"
-    volumes:
-      - mongo_data:/data/db
     environment:
       - MONGO_INITDB_DATABASE=dating-app
+    volumes:
+      - mongo_data:/data/db
     healthcheck:
-      test: echo 'db.runCommand("ping").ok' | mongo localhost:27017/test --quiet
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/quiet --eval
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 5s
+      start_period: 10s
 
 volumes:
   mongo_data:
