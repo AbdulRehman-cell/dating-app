@@ -1,31 +1,26 @@
 services:
-  # 1. Frontend Web Service (Static Site)
+  # Web Service for Dating App (Builds Dockerfile)
   - type: web
-    name: dating-app-client
-    env: static
-    buildCommand: npm run build
-    publishPath: client/dist
-    envVars:
-      - key: VITE_API_URL
-        value: https://dating-app-api.onrender.com # Update with actual backend URL after deployment
-
-  # 2. Backend Web Service (NodeJS Web Service)
-  - type: web
-    name: dating-app-api
-    env: node
+    name: dating-app-web
+    runtime: docker
+    repo: https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME # Update to your repository URL
     plan: free
-    buildCommand: npm install
-    startCommand: npm run start
     envVars:
-      - key: NODE_ENV
-        value: production
       - key: PORT
         value: 10000
-      - key: MONGODB_URI
-        generateValue: false # Set manually in Render dashboard
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        fromDatabase:
+          name: dating-app-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true # Generates a secure random 256-bit password
       - key: CORS_ORIGIN
-        value: https://dating-app-client.onrender.com # Update with actual frontend URL after deployment
-    disk:
-      name: tmp-uploads
-      mountPath: /tmp/uploads
-      sizeGB: 1
+        value: https://dating-app-web.onrender.com # Replace with your dynamic Render URL once allocated
+
+databases:
+  # Fully-managed MongoDB/PostgreSQL depending on stack (Configuring MongoDB Atlas link or managed DB)
+  - name: dating-app-db
+    plan: free
+    databaseName: dating_app

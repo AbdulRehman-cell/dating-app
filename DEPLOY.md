@@ -1,38 +1,33 @@
-# Production Deployment Guide
+# 🚀 5-Minute Deployment Guide
 
-Deploy your Dating App globally to **Render** in under 5 minutes.
-
----
-
-## Prerequisites
-1. A **GitHub** account containing this repository.
-2. A **MongoDB Atlas** connection string (free tier is perfect).
-3. A free **Render** account.
+Follow these simple steps to deploy your Dating App live on **Render**.
 
 ---
 
-## Quick-Deploy Steps
+## 🛠️ Step 1: Push Code to GitHub
+Ensure all code and deployment files are pushed to your GitHub Repository:
+```bash
+git add .
+git commit -m "chore: configuration files for production render deployment"
+git push origin main
+```
 
-### Step 1: Connect Code to Render
-1. Go to your [Render Dashboard](https://dashboard.render.com/) and click **New +** -> **Blueprint**.
-2. Connect your GitHub repository.
-3. Render will scan `render.yaml` and configure:
-   * **dating-app-api** (NodeJS Backend)
-   * **dating-app-client** (Static Site Frontend)
-4. Click **Approve**.
+---
 
-### Step 2: Configure Environment Variables
-1. While setting up, or under the **dating-app-api** dashboard settings:
-   * Go to **Environment** -> **Add Environment Variable**.
-   * Add `MONGODB_URI`: paste your production Mongo Connection String.
-2. In the **dating-app-client** dashboard settings:
-   * Add `VITE_API_URL`: Set this to your actual Render API URL (e.g., `https://dating-app-api.onrender.com`).
-3. Deploy changes!
+## ☁️ Step 2: Deploy to Render
 
-### Step 3: Configure CI/CD Deploy hooks (Optional)
-To enable automated deployments on every `git push`:
-1. In Render, go to your services, copy the **Deploy Hook URL** for both frontend and backend.
-2. In your GitHub Repository, navigate to **Settings** -> **Secrets and variables** -> **Actions**.
-3. Create secrets with names:
-   - `RENDER_BACKEND_DEPLOY_HOOK`
-   - `RENDER_FRONTEND_DEPLOY_HOOK`
+1. Log into [Render](https://render.com).
+2. Click **New +** on the top right and select **Blueprint**.
+3. Connect your GitHub repository containing this project.
+4. Render will read the `render.yaml` configuration file automatically.
+5. Click **Approve** to initiate database provisioning and build the Docker Web service.
+
+---
+
+## 🔐 Step 3: Configure Env Variables (Post-Deploy)
+Once Render assigns your active endpoint domain, update your Environment Variable config in the Render dashboard:
+1. Navigate to **Dating App Web Service** -> **Environment**.
+2. Update `CORS_ORIGIN` with your live frontend URL.
+3. Save changes. Render will automatically redeploy.
+
+**You're Live! 🎉**

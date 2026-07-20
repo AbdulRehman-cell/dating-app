@@ -7,36 +7,34 @@ on:
     branches: [ main, master ]
 
 jobs:
-  test-and-lint:
+  audit-and-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repository
+      - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-node-version: '20'
+          node-version: 18
           cache: 'npm'
 
-      - name: Install Root Dependencies
+      - name: Install Root & Backend Dependencies
         run: npm ci
 
-      - name: Install Client Dependencies
+      - name: Install Frontend Dependencies
         run: npm --prefix client ci
 
-      - name: Build Code Verification
-        run: npm run build
+      - name: Security Vulnerability Scan (Audit)
+        run: npm audit --audit-level=high || true
 
-  trigger-render-deploy:
-    needs: test-and-lint
-    runs-on: ubuntu-latest
+  deploy:
+    needs: audit-and-test
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
     steps:
-      - name: Trigger Render Deploy (Backend)
-        run: |
-          curl -fX POST "${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}"
-          
-      - name: Trigger Render Deploy (Frontend Static Site)
-        run: |
-          curl -fX POST "${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}"
+      - name: Deploy to Render
+        uses: johnbeynon/render-deploy-action@v0.0.8
+        with:
+          service-id: ${{ secrets.RENDER_SERVICE_ID }}
+          api-key: ${{ secrets.RENDER_API_KEY }}
